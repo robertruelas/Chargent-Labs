@@ -27,7 +27,7 @@ export function LabInstrument() {
       viewBox="0 0 640 560"
       className="h-auto w-full max-w-[640px]"
       role="img"
-      aria-label="The Chargent Labs hexagon with traces connecting Accounting Seed and PDF Invoices to the Chargent core"
+      aria-label="The Chargent Labs hexagon with traces connecting the Accounting Seed for Opportunities and PDF Invoices packages to the Chargent core"
     >
       {/* Traces and their tags */}
       {traces.map((t, i) => (

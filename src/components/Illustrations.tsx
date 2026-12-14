@@ -22,9 +22,9 @@ function useLoop(steps: number, interval = 1000) {
 }
 
 const rows = [
-  { label: "Payment · Acme Corp", amount: "$1,250.00" },
-  { label: "Payment · Northwind", amount: "$480.00" },
-  { label: "Payment · Globex", amount: "$3,075.50" },
+  { label: "Opp · Acme Corp", amount: "$1,250.00" },
+  { label: "Opp · Northwind", amount: "$480.00" },
+  { label: "Opp · Globex", amount: "$3,075.50" },
 ];
 
 function Ledger() {

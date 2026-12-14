@@ -23,17 +23,19 @@ export const packages: LabPackage[] = [
   {
     id: "LAB-001",
     slug: "accounting-seed-integration",
-    name: "Accounting Seed Integration",
-    tagline: "Get payments collected in Chargent into your Accounting Seed ledger.",
+    name: "Accounting Seed Integration for Opportunities",
+    tagline: "Get Chargent payments on your Opportunities into your Accounting Seed ledger.",
     summary:
-      "Connects Chargent transactions to Accounting Seed so the payments you take in Salesforce show up where finance closes the books, without re-keying them.",
+      "Built for orgs that sell and bill on Opportunities. It connects the Chargent payments collected against an Opportunity to Accounting Seed, so they show up where finance closes the books, without re-keying them.",
     highlights: [
+      "Works from the Opportunity: payments collected with Chargent on an Opportunity flow to Accounting Seed",
       "Maps successful Chargent transactions to Accounting Seed records",
       "Keeps billing and payment status in step across both apps",
       "Cuts the manual reconciliation between collections and accounting",
     ],
-    worksWith: ["Chargent", "Accounting Seed"],
-    goodFor: "Finance teams that collect with Chargent and close the books in Accounting Seed.",
+    worksWith: ["Chargent", "Accounting Seed", "Opportunities"],
+    goodFor:
+      "Finance teams that collect with Chargent on Opportunities and close the books in Accounting Seed.",
     illustration: "ledger",
     installId: "04tKa000001Sj1q",
     docsUrl: "",
