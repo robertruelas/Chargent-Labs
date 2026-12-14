@@ -16,9 +16,9 @@ Built with React, TypeScript, Vite, Tailwind CSS and Framer Motion, styled with 
 
 ## Add or update a package
 
-Packages live in [`src/data/packages.ts`](src/data/packages.ts). Append an entry to add a package. Set `installUrl` (and optionally `docsUrl`) when the install link is ready; until then the card shows "Install link coming soon".
+Packages live in [`src/data/packages.ts`](src/data/packages.ts). Append an entry to add a package. Set `installId` to the package version ID (the `04t…` value after `p0=` in the install link) when it is ready, and optionally `docsUrl`. The page then shows an Install in Production button (login.salesforce.com) and an Install in Sandbox button (test.salesforce.com). Until then the package is marked "Coming soon".
 
-Each package picks one of the animated illustrations in `src/components/Illustrations.tsx` (`ledger`, `invoice`).
+Each package picks one of the animated illustrations in `src/components/Illustrations.tsx` (`ledger`, `invoice`, `action`, `migration`, `flow`, `templates`).
 
 ## Layout
 

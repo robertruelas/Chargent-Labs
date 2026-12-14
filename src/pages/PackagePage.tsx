@@ -1,33 +1,58 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, BookOpen, Download, ShieldAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Clock, Download, FlaskConical, ShieldAlert } from "lucide-react";
 import { PackageIllustration } from "@/components/Illustrations";
-import { BeforeYouInstall, Rise, SectionTitle, ease } from "@/components/Layout";
-import { packagePath, packages, type LabPackage } from "@/data/packages";
+import { BeforeYouInstall, Rise, SectionTitle, SoonTag, ease } from "@/components/Layout";
+import { installUrl, isAvailable, packagePath, packages, type LabPackage } from "@/data/packages";
 
 function InstallButtons({ pkg, light = false }: { pkg: LabPackage; light?: boolean }) {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      {pkg.installUrl ? (
-        <a href={pkg.installUrl} target="_blank" rel="noreferrer" className={light ? "btn-primary" : "btn-dark"}>
-          <Download className="h-4 w-4" /> Install in a sandbox
-        </a>
-      ) : (
+  const docs = pkg.docsUrl && (
+    <a
+      href={pkg.docsUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={light ? "btn-ghost" : "btn text-teal-dark hover:bg-light-gray"}
+    >
+      <BookOpen className="h-4 w-4" /> Setup notes
+    </a>
+  );
+
+  if (!isAvailable(pkg)) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
         <span
           className={`btn cursor-default ${light ? "bg-white/10 text-white/80" : "bg-white text-dark-gray ring-1 ring-inset ring-teal-dark/15"}`}
         >
-          <Download className="h-4 w-4" /> Install link coming soon
+          <Clock className="h-4 w-4" /> Coming soon
         </span>
-      )}
-      {pkg.docsUrl && (
+        {docs}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <a
-          href={pkg.docsUrl}
+          href={installUrl(pkg, "production")}
           target="_blank"
           rel="noreferrer"
-          className={light ? "btn-ghost" : "btn text-teal-dark hover:bg-light-gray"}
+          className={light ? "btn-primary" : "btn-dark"}
         >
-          <BookOpen className="h-4 w-4" /> Setup notes
+          <Download className="h-4 w-4" /> Install in Production
         </a>
-      )}
+        <a
+          href={installUrl(pkg, "sandbox")}
+          target="_blank"
+          rel="noreferrer"
+          className={light ? "btn-ghost" : "btn text-teal-dark ring-1 ring-inset ring-teal-dark hover:bg-teal-dark hover:text-white"}
+        >
+          <FlaskConical className="h-4 w-4" /> Install in Sandbox
+        </a>
+        {docs}
+      </div>
+      <p className={`text-[13px] leading-[1.5] ${light ? "text-white/70" : "text-dark-gray"}`}>
+        Production opens login.salesforce.com. Sandbox opens test.salesforce.com.
+      </p>
     </div>
   );
 }
@@ -55,6 +80,7 @@ function PackageHero({ pkg }: { pkg: LabPackage }) {
               {pkg.id}
             </span>
             <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-turquoise">Unmanaged package</span>
+            {!isAvailable(pkg) && <SoonTag />}
           </motion.div>
           <motion.h1
             className="text-[40px] font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-[54px] lg:text-[60px]"
@@ -159,8 +185,11 @@ function MorePackages({ current }: { current?: LabPackage }) {
           {others.map((pkg, i) => (
             <Rise key={pkg.slug} delay={i * 0.08} className="bg-white ring-1 ring-inset ring-teal-dark/15">
               <a href={packagePath(pkg)} className="group flex h-full flex-col gap-4 p-6 hover:bg-light-gray">
-                <span className="w-fit whitespace-nowrap bg-teal-dark px-2 py-1 text-[12px] font-bold tracking-[0.12em] text-turquoise tabular-nums">
-                  {pkg.id}
+                <span className="flex items-center gap-2">
+                  <span className="w-fit whitespace-nowrap bg-teal-dark px-2 py-1 text-[12px] font-bold tracking-[0.12em] text-turquoise tabular-nums">
+                    {pkg.id}
+                  </span>
+                  {!isAvailable(pkg) && <SoonTag />}
                 </span>
                 <h3 className="text-[22px] font-bold leading-[1.2] text-teal-dark">{pkg.name}</h3>
                 <p className="text-[15px] leading-[1.55] text-charcoal">{pkg.tagline}</p>
