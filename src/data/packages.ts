@@ -9,6 +9,8 @@ export interface LabPackage {
   /** URL segment for the package's page: #/packages/<slug> */
   slug: string;
   name: string;
+  /** Short label for the home page hexagon graphic */
+  shortName: string;
   tagline: string;
   summary: string;
   highlights: string[];
@@ -24,6 +26,7 @@ export const packages: LabPackage[] = [
     id: "LAB-001",
     slug: "accounting-seed-integration",
     name: "Accounting Seed Integration for Opportunities",
+    shortName: "Accounting Seed",
     tagline: "Get Chargent payments on your Opportunities into your Accounting Seed ledger.",
     summary:
       "Built for orgs that sell and bill on Opportunities. It connects the Chargent payments collected against an Opportunity to Accounting Seed, so they show up where finance closes the books, without re-keying them.",
@@ -44,6 +47,7 @@ export const packages: LabPackage[] = [
     id: "LAB-002",
     slug: "pdf-invoices-for-opportunities",
     name: "PDF Invoices for Opportunities",
+    shortName: "PDF Invoices",
     tagline: "Turn an Opportunity into a clean PDF invoice in one click.",
     summary:
       "Generates a PDF invoice from an Opportunity and its products, so sales and billing teams can send a professional invoice straight from Salesforce.",
@@ -62,6 +66,7 @@ export const packages: LabPackage[] = [
     id: "LAB-003",
     slug: "payment-sales-action",
     name: "Chargent Payment Sales Action",
+    shortName: "Sales Action",
     tagline: "Take a payment from a Salesforce action using the Chargent Order ID.",
     summary:
       "Adds a Salesforce action that finds a Chargent Order by its Order ID and charges it, so reps can collect a payment without leaving the record they're working on.",
@@ -80,6 +85,7 @@ export const packages: LabPackage[] = [
     id: "LAB-004",
     slug: "payment-data-migration",
     name: "Payment Data Migration",
+    shortName: "Data Migration",
     tagline: "Bring your existing payment records into Chargent.",
     summary:
       "Helps you move orders, transactions and payment history from another payment app or gateway into Chargent, so your records stay complete after you switch.",
@@ -98,6 +104,7 @@ export const packages: LabPackage[] = [
     id: "LAB-005",
     slug: "flow-components",
     name: "Flow Components",
+    shortName: "Flow Components",
     tagline: "Put Chargent payments into Salesforce Flow without writing Apex.",
     summary:
       "Screen components and actions that let admins build Chargent payment steps into their Flows, from collecting payment details to charging an order.",
@@ -116,6 +123,7 @@ export const packages: LabPackage[] = [
     id: "LAB-006",
     slug: "email-invoice-receipt-templates",
     name: "Email, Invoice & Receipt Templates",
+    shortName: "Templates",
     tagline: "Branded emails, invoices and receipts for your Chargent payments.",
     summary:
       "Ready-made templates for payment request emails, invoices and receipts that fill in their details from Chargent records, so customers get a clear, consistent message every time.",
