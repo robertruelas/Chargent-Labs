@@ -1,15 +1,35 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { packagePath, packages } from "@/data/packages";
 
 // The hero illustration: the Labs hexagon around a Chargent "C" core, with a trace
-// running in from each featured package. Pulses travel along the traces into the core.
+// running in from each package (up to six). Pulses travel along the traces into the core.
 
 const HEX = "M320 90 L484.5 185 L484.5 375 L320 470 L155.5 375 L155.5 185 Z";
 const INNER_HEX = "M320 112 L465.5 196 L465.5 364 L320 448 L174.5 364 L174.5 196 Z";
 
-const traces = [
-  { id: "seed", label: "ACCOUNTING SEED", d: "M100 70 V240 H155.5", tag: { x: 16, y: 40, w: 168 } },
-  { id: "pdf", label: "PDF INVOICES", d: "M562 140 V250 H484.5", tag: { x: 500, y: 110, w: 124 } },
-];
+// One slot per package, in package order: left top, right top, right middle,
+// left middle, left bottom, right bottom. Each trace runs from its tag to the hexagon.
+const TAG_H = 30;
+const slots = [
+  { side: "left", y: 40, d: (w: number) => `M${8 + w / 2} 70 V215 H155.5` },
+  { side: "right", y: 40, d: (w: number) => `M${672 - w / 2} 70 V215 H484.5` },
+  { side: "right", y: 265, d: (w: number) => `M${672 - w} 280 H484.5` },
+  { side: "left", y: 265, d: (w: number) => `M${8 + w - 40} 280 H155.5`, offset: -40 },
+  { side: "left", y: 490, d: (w: number) => `M${8 + w / 2} 490 V345 H155.5` },
+  { side: "right", y: 490, d: (w: number) => `M${672 - w / 2} 490 V345 H484.5` },
+] as const;
+
+// Tag width from the label length (12px bold Inter with 0.1em tracking is about 9px a character).
+const tagWidth = (label: string) => Math.round(label.length * 9.2 + 30);
+
+const traces = packages.slice(0, slots.length).map((pkg, i) => {
+  const slot = slots[i];
+  const label = pkg.shortName.toUpperCase();
+  const w = tagWidth(label);
+  const offset = "offset" in slot ? slot.offset : 0;
+  const x = slot.side === "left" ? 8 + offset : 672 - w;
+  return { id: pkg.slug, href: packagePath(pkg), label, d: slot.d(w), tag: { x, y: slot.y, w } };
+});
 
 // Short bracket segments between the two hexagons, echoing the Labs logo.
 const brackets = [
@@ -24,10 +44,10 @@ export function LabInstrument() {
 
   return (
     <svg
-      viewBox="0 0 640 560"
-      className="h-auto w-full max-w-[640px]"
+      viewBox="-40 0 720 560"
+      className="h-auto w-full max-w-[680px]"
       role="img"
-      aria-label="The Chargent Labs hexagon with traces connecting the Accounting Seed for Opportunities and PDF Invoices packages to the Chargent core"
+      aria-label={`The Chargent Labs hexagon with traces connecting ${packages.map((p) => p.name).join(", ")} to the Chargent core`}
     >
       {/* Traces and their tags */}
       {traces.map((t, i) => (
@@ -40,14 +60,17 @@ export function LabInstrument() {
             strokeLinecap="square"
             initial={{ pathLength: reduce ? 1 : 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: 0.9, delay: 0.9 + i * 0.18, ease }}
+            transition={{ duration: 0.9, delay: 0.9 + i * 0.12, ease }}
           />
-          <motion.g
+          <motion.a
+            href={t.href}
+            aria-label={t.label}
+            className="cursor-pointer [&:hover_rect]:fill-teal-dark"
             initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 1.4 + i * 0.18, ease }}
+            transition={{ duration: 0.5, delay: 1.4 + i * 0.12, ease }}
           >
-            <rect x={t.tag.x} y={t.tag.y} width={t.tag.w} height={30} fill="#003F3D" stroke="#49DFA9" strokeWidth={2} />
+            <rect x={t.tag.x} y={t.tag.y} width={t.tag.w} height={TAG_H} fill="#003F3D" stroke="#49DFA9" strokeWidth={2} />
             <text
               x={t.tag.x + t.tag.w / 2}
               y={t.tag.y + 19.5}
@@ -60,10 +83,12 @@ export function LabInstrument() {
             >
               {t.label}
             </text>
-          </motion.g>
+          </motion.a>
           {!reduce && (
-            <circle r={5} fill="#FFCC33">
-              <animateMotion dur="2.8s" begin={`${2 + i * 0.9}s`} repeatCount="indefinite" path={t.d} />
+            // Hidden until its first run, so it doesn't sit at the SVG origin while waiting.
+            <circle r={5} fill="#FFCC33" visibility="hidden">
+              <set attributeName="visibility" to="visible" begin={`${2 + i * 0.5}s`} />
+              <animateMotion dur="2.8s" begin={`${2 + i * 0.5}s`} repeatCount="indefinite" path={t.d} />
             </circle>
           )}
         </g>
