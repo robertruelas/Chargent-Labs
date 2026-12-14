@@ -1,11 +1,14 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ShieldAlert } from "lucide-react";
 import { LabInstrument } from "@/components/LabInstrument";
+import { Hero3D } from "@/components/hero3d/Hero3D";
+import { heroVariant } from "@/lib/hero";
 import { BeforeYouInstall, Rise, SectionTitle, ease } from "@/components/Layout";
 import { packages } from "@/data/packages";
 
 function Hero() {
   const reduce = useReducedMotion();
+  const variant = heroVariant();
   const item = (i: number) => ({
     initial: reduce ? false : { y: 28, opacity: 0 },
     animate: { y: 0, opacity: 1 },
@@ -13,7 +16,14 @@ function Hero() {
   });
   return (
     <section id="top" className="relative overflow-hidden bg-teal-dark text-white">
-      <div className="gutter mx-auto grid max-w-page items-center gap-10 pb-16 pt-14 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-20">
+      <div className="relative flex flex-col lg:block">
+      {variant === "field" && (
+        <Hero3D
+          variant="field"
+          className="order-last h-[380px] sm:h-[500px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[60%]"
+        />
+      )}
+      <div className="gutter relative mx-auto grid max-w-page items-center gap-10 pb-16 pt-14 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-20">
         <div className="flex min-w-0 flex-col gap-6">
           <motion.span className="accent-bar" {...item(0)} />
           <motion.p className="eyebrow text-turquoise" {...item(1)}>
@@ -41,9 +51,17 @@ function Hero() {
             Community projects. Free to use, not official Chargent products, and not covered by Chargent Support.
           </motion.p>
         </div>
-        <div className="flex min-w-0 justify-center lg:justify-end">
-          <LabInstrument />
-        </div>
+        {variant === "classic" && (
+          <div className="flex min-w-0 justify-center lg:justify-end">
+            <LabInstrument />
+          </div>
+        )}
+        {variant === "orbit" && (
+          <div className="flex min-w-0 justify-center lg:justify-end">
+            <Hero3D variant="orbit" className="aspect-[680/600] w-full max-w-[680px]" />
+          </div>
+        )}
+      </div>
       </div>
       <FactStrip />
     </section>
