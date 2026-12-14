@@ -4,7 +4,8 @@ import { BRAND, createRenderer, disposeScene, makeCoreCoin, placeTag, startLoop,
 // Option B, "Hex field": a hexagonal island of hexagonal cells that ripples like a
 // live signal. Each package is a raised turquoise tower; yellow payment coins hop
 // across the cells from every package into the floating Chargent coin at the center.
-// The pointer pushes a wave through the field.
+// At rest the field drifts very slowly; moving the pointer over it drives the motion,
+// so the waves, coins and ripple only run as fast as the pointer moves.
 
 const S = 0.5; // cell radius
 const R = 8; // island radius in cells
@@ -72,7 +73,7 @@ export function createFieldScene(container: HTMLElement, tags: HTMLElement[], re
   const coins = Array.from({ length: Math.max(6, tags.length * 2) }, (_, i) => {
     const m = new THREE.Mesh(coinGeo, coinMat);
     scene.add(m);
-    return { m, from: i % Math.max(1, towers.length), f: i / 12 - 0.5 };
+    return { m, from: i % Math.max(1, towers.length), f: (i * 0.37) % 1 };
   });
 
   const pointer = trackPointer(container);
@@ -84,6 +85,11 @@ export function createFieldScene(container: HTMLElement, tags: HTMLElement[], re
   const color = new THREE.Color();
   let W = 1;
   let H = 1;
+  // Motion clock: creeps forward at rest, advances with pointer speed
+  let clock = 0;
+  let energy = 0;
+  let lastX = 0;
+  let lastY = 0;
 
   const heightAt = (x: number, z: number, d: number, t: number) => {
     const r = Math.hypot(x, z);
@@ -91,7 +97,7 @@ export function createFieldScene(container: HTMLElement, tags: HTMLElement[], re
     const swell = Math.sin(x * 0.45 + t * 0.6) * Math.cos(z * 0.5 - t * 0.45) * 0.5 + 0.5;
     let h = 0.18 + wave * 0.55 + swell * 0.35;
     const dp = (x - hit.x) ** 2 + (z - hit.z) ** 2;
-    h += pointer.state.ease * 1.3 * Math.exp(-dp / 2.4);
+    h += pointer.state.ease * energy * 1.3 * Math.exp(-dp / 2.4);
     if (d <= 1) h = 0.15; // landing pad under the core
     return h * Math.min(1, (R + 1 - d) / 2.2 + 0.25);
   };
@@ -111,13 +117,19 @@ export function createFieldScene(container: HTMLElement, tags: HTMLElement[], re
     },
     frame(t, dt) {
       pointer.step(dt);
+      const { tx, ty, inside } = pointer.state;
+      const speed = dt > 0 && inside ? Math.min(3, Math.hypot(tx - lastX, ty - lastY) / dt) : 0;
+      lastX = tx;
+      lastY = ty;
+      energy += (Math.min(1, speed * 0.8) - energy) * (1 - Math.exp(-dt * (speed > energy ? 6 : 1.5)));
+      clock += dt * (0.12 + energy * 1.1);
       const intro = reduce ? 1 : Math.min(1, t / 1.8);
       const rise = 1 - Math.pow(1 - intro, 3);
 
       // Camera on a slow sway, pulled further back on narrow boxes so the island fits
       const narrow = Math.max(0, Math.min(1, 1.3 - camera.aspect));
       const fit = Math.max(1, 1.2 / Math.max(0.5, camera.aspect));
-      const ang = Math.sin(t * 0.12) * 0.22 + pointer.state.x * 0.25;
+      const ang = Math.sin(clock * 0.12) * 0.22 + pointer.state.x * 0.12;
       const dist = 26.5 * fit * (1 - narrow * 0.12);
       camera.position.set(Math.sin(ang) * dist * 0.66, dist * (0.62 + narrow * 0.35 + pointer.state.y * 0.04), Math.cos(ang) * dist * 0.66);
       camera.lookAt(target);
@@ -130,7 +142,7 @@ export function createFieldScene(container: HTMLElement, tags: HTMLElement[], re
         const c = cells[i];
         // Cells rise from the center outward during the intro
         const local = Math.min(1, Math.max(0, rise * 1.6 - c.d / (R * 1.4)));
-        const h = Math.max(0.02, heightAt(c.x, c.z, c.d, t) * local);
+        const h = Math.max(0.02, heightAt(c.x, c.z, c.d, clock) * local);
         heights[i] = h;
         dummy.position.set(c.x, 0, c.z);
         dummy.scale.set(1, h, 1);
@@ -143,19 +155,19 @@ export function createFieldScene(container: HTMLElement, tags: HTMLElement[], re
       if (field.instanceColor) field.instanceColor.needsUpdate = true;
 
       towers.forEach((tw, i) => {
-        const h = (1.7 + Math.sin(t * 1.3 + tw.phase) * 0.18) * rise;
+        const h = (1.7 + Math.sin(clock * 1.3 + tw.phase) * 0.18) * rise;
         tw.mesh.scale.set(1, Math.max(0.02, h), 1);
         tw.top.set(tw.x, h, tw.z);
         placeTag(tags[i], tw.top, camera, W, H, { lift: 10, opacity: rise });
       });
 
-      core.group.position.set(0, 2.1 + Math.sin(t * 1.1) * 0.12, 0);
+      core.group.position.set(0, 2.1 + Math.sin(clock * 1.1) * 0.12, 0);
       core.group.quaternion.copy(camera.quaternion);
-      core.group.rotateY(Math.sin(t * 0.7) * 0.35);
-      core.update(t);
+      core.group.rotateY(Math.sin(clock * 0.7) * 0.35);
+      core.update(clock);
 
       coins.forEach((c) => {
-        c.f += dt * 0.32;
+        c.f += dt * (0.04 + energy * 0.3);
         if (c.f >= 1) {
           c.f = 0;
           c.from = (c.from + 1 + Math.floor(Math.random() * 2)) % towers.length;
@@ -167,10 +179,10 @@ export function createFieldScene(container: HTMLElement, tags: HTMLElement[], re
         const f = c.f;
         const x = tw.x * (1 - f);
         const z = tw.z * (1 - f);
-        const base = f < 0.12 ? tw.top.y : f > 0.86 ? 0.15 + (core.group.position.y - 0.15) * ((f - 0.86) / 0.14) : heightAt(x, z, 2, t);
+        const base = f < 0.12 ? tw.top.y : f > 0.86 ? 0.15 + (core.group.position.y - 0.15) * ((f - 0.86) / 0.14) : heightAt(x, z, 2, clock);
         const hop = Math.abs(Math.sin(f * Math.PI * 4)) * 0.55;
         c.m.position.set(x, base + hop + 0.12, z);
-        c.m.rotation.set(t * 3, 0, f * 6);
+        c.m.rotation.set(clock * 3, 0, f * 6);
       });
 
       renderer.render(scene, camera);
