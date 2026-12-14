@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { packagePath, packages } from "@/data/packages";
+import { isAvailable, packagePath, packages } from "@/data/packages";
 import markReverse from "@/assets/labs-mark-reverse.png";
 import wordmarkReverse from "@/assets/labs-wordmark-reverse.png";
 
@@ -36,6 +36,15 @@ export function SectionTitle({ eyebrow, title, light = false }: { eyebrow: strin
       </h2>
       <span className={`mt-3 block h-[2px] w-full ${light ? "bg-white/25" : "bg-teal-dark"}`} />
     </div>
+  );
+}
+
+// Marks a package that has no install link yet.
+export function SoonTag() {
+  return (
+    <span className="whitespace-nowrap bg-yellow px-[6px] py-[2px] text-[11px] font-bold uppercase tracking-[0.1em] text-teal-dark">
+      Coming soon
+    </span>
   );
 }
 
@@ -96,7 +105,7 @@ function PackagesMenu({ activeSlug }: { activeSlug?: string }) {
             transition={{ duration: 0.18, ease }}
             className="fixed left-4 right-4 top-[68px] z-50 pt-2 sm:absolute sm:left-auto sm:right-[-12px] sm:top-full sm:w-[380px]"
           >
-            <div className="border-t-4 border-yellow bg-white text-charcoal ring-1 ring-teal-dark/15">
+            <div className="max-h-[calc(100dvh-96px)] overflow-y-auto border-t-4 border-yellow bg-white text-charcoal ring-1 ring-teal-dark/15">
               <p className="eyebrow border-b border-light-gray px-5 py-3 !text-[11px] text-teal">On the bench</p>
               <ul>
                 {packages.map((pkg) => {
@@ -119,6 +128,11 @@ function PackagesMenu({ activeSlug }: { activeSlug?: string }) {
                             {pkg.name}
                             <ArrowRight className="h-4 w-4 shrink-0 -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
                           </span>
+                          {!isAvailable(pkg) && (
+                            <span className="w-fit">
+                              <SoonTag />
+                            </span>
+                          )}
                           <span className="text-[13px] leading-[1.45] text-dark-gray">{pkg.tagline}</span>
                         </span>
                       </a>
